@@ -33,6 +33,9 @@ front-end.
   problema está nos feeds. Se os builds e o `deploy-pages` dizem "success",
   mas o `generatedAt` não muda (mesmo com `X-Cache: MISS`), o travamento é
   do GitHub Pages: em Settings → Pages, troque a fonte para "Deploy from a
-  branch", salve, volte para "GitHub Actions" e rode o workflow à mão. Foi
-  o que destravou o site em 29/11/2026, depois de 1 hora parado com o
-  status do GitHub todo verde.
+  branch", salve, volte **logo em seguida** para "GitHub Actions" e rode o
+  workflow à mão (se o primeiro deploy não pegar, rode de novo). Foi o que
+  destravou o site em 29/11/2026, depois de 1 hora parado com o status do
+  GitHub todo verde. A fonte tem que ficar sempre em "GitHub Actions": em
+  "branch", qualquer push publica o `main` cru, sem `reader.json`, e o
+  site mostra "não foi possível carregar as notícias".
