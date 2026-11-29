@@ -30,4 +30,9 @@ front-end.
   parte dos posts nunca aparece na tela.
 - **Se o site parar de atualizar:** compare o `generatedAt` do `reader.json`
   publicado com o horário do último build bem-sucedido antes de supor que o
-  problema está nos feeds.
+  problema está nos feeds. Se os builds e o `deploy-pages` dizem "success",
+  mas o `generatedAt` não muda (mesmo com `X-Cache: MISS`), o travamento é
+  do GitHub Pages: em Settings → Pages, troque a fonte para "Deploy from a
+  branch", salve, volte para "GitHub Actions" e rode o workflow à mão. Foi
+  o que destravou o site em 29/11/2026, depois de 1 hora parado com o
+  status do GitHub todo verde.
