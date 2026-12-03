@@ -10,6 +10,7 @@ const OPML_PATH = path.join(ROOT, 'feeds.opml');
 const OUTPUT_PATH = path.join(ROOT, 'reader.json');
 const FIRST_SEEN_PATH = path.join(ROOT, 'first-seen.json');
 const PUBLISHED_FIRST_SEEN_URL = 'https://denispacheco-prog.github.io/reader/first-seen.json';
+const PUBLISHED_READER_URL = 'https://denispacheco-prog.github.io/reader/reader.json';
 const WINDOW_DAYS = 7;
 // Personal blogs and art sites post far less often than news sites; 7 days
 // would empty them. Busy feeds there (e.g. Dezeen) only list their latest
@@ -148,6 +149,31 @@ async function loadPreviousFirstSeen() {
   }
 }
 
+// Some sites refuse a build now and then. Without the last published items,
+// one failed fetch would empty that source until the next good build.
+async function loadPreviousItems() {
+  try {
+    const response = await fetch(PUBLISHED_READER_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const { items } = await response.json();
+    if (!Array.isArray(items)) throw new Error('sem lista de itens');
+    return items;
+  } catch (err) {
+    console.error(`[build] reader.json anterior indisponível (${err.message}); feeds que falharem ficam vazios neste build`);
+    return [];
+  }
+}
+
+function reusePreviousItems(failedFeeds, previousItems) {
+  return failedFeeds.flatMap((feed) => {
+    const items = previousItems.filter((item) => item.source === feed.title && item.category === feed.category);
+    if (items.length > 0) {
+      console.log(`[build] "${feed.title}": reaproveitando ${items.length} item(ns) já publicado(s)`);
+    }
+    return items;
+  });
+}
+
 // Keep what this build saw, plus earlier sightings still inside the longest
 // window, so a feed that fails once doesn't have its items re-stamped as new.
 function firstSeenToSave() {
@@ -181,7 +207,7 @@ async function fetchFeedItems(feed) {
     return withTrustedDates(items);
   } catch (err) {
     console.error(`[build] falha ao buscar "${feed.title}" (${feed.xmlUrl}): ${err.message}`);
-    return [];
+    return null;
   } finally {
     clearTimeout(timeout);
   }
@@ -309,7 +335,10 @@ async function main() {
   previousFirstSeen = await loadPreviousFirstSeen();
   console.log(`[build] buscando ${feeds.length} feed(s)...`);
   const results = await mapWithConcurrency(feeds, FETCH_CONCURRENCY, fetchFeedItems);
-  const allItems = results.flat();
+  const failedFeeds = feeds.filter((_, index) => results[index] === null);
+  const previousItems = failedFeeds.length > 0 ? await loadPreviousItems() : [];
+  // Reused items go first: dedupeByLink keeps the last copy, so fresh ones win.
+  const allItems = [...reusePreviousItems(failedFeeds, previousItems), ...results.filter((items) => items !== null).flat()];
 
   const deduped = dedupeByLink(allItems);
   const windowed = withinWindow(deduped);

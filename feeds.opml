@@ -151,7 +151,7 @@
       <outline text="Dezeen" title="Dezeen" type="rss" xmlUrl="https://www.dezeen.com/feed/" htmlUrl="https://www.dezeen.com/"/>
       <outline text="feuilleton (John Coulthart)" title="feuilleton (John Coulthart)" type="rss" xmlUrl="https://www.johncoulthart.com/feuilleton/feed/" htmlUrl="https://www.johncoulthart.com/feuilleton/"/>
       <outline text="Hi-Fructose" title="Hi-Fructose" type="rss" xmlUrl="https://hifructose.com/feed/" htmlUrl="https://hifructose.com/"/>
-      <outline text="Hyperallergic" title="Hyperallergic" type="rss" xmlUrl="https://hyperallergic.com/feed/" htmlUrl="https://hyperallergic.com/"/>
+      <outline text="Hyperallergic" title="Hyperallergic" type="rss" xmlUrl="https://news.google.com/rss/search?q=site:hyperallergic.com+when:30d&amp;hl=en-US&amp;gl=US&amp;ceid=US:en" htmlUrl="https://hyperallergic.com/"/>
       <outline text="Neural" title="Neural" type="rss" xmlUrl="https://neural.it/feed/" htmlUrl="https://neural.it/"/>
       <outline text="Print Magazine" title="Print Magazine" type="rss" xmlUrl="https://www.printmag.com/feed/" htmlUrl="https://www.printmag.com/"/>
       <outline text="The Guardian — Art and Design" title="The Guardian — Art and Design" type="rss" xmlUrl="https://www.theguardian.com/artanddesign/rss" htmlUrl="https://www.theguardian.com/artanddesign"/>
