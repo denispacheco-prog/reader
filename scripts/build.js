@@ -8,6 +8,8 @@ const ROOT = path.resolve(__dirname, '..');
 
 const OPML_PATH = path.join(ROOT, 'feeds.opml');
 const OUTPUT_PATH = path.join(ROOT, 'reader.json');
+const HEADLINES_PATH = path.join(ROOT, 'manchetes.json');
+const HEADLINES_PER_CATEGORY = 6;
 const FIRST_SEEN_PATH = path.join(ROOT, 'first-seen.json');
 const PUBLISHED_FIRST_SEEN_URL = 'https://denispacheco-prog.github.io/reader/first-seen.json';
 const PUBLISHED_READER_URL = 'https://denispacheco-prog.github.io/reader/reader.json';
@@ -324,6 +326,20 @@ function capPerSource(items) {
   });
 }
 
+// Small file with each category's newest headlines, read by the Fox project
+// (denispacheco-prog.github.io/fox/), for which reader.json is too heavy.
+// Expects items sorted newest first.
+function pickHeadlines(items) {
+  const counts = new Map();
+  return items
+    .filter(({ category }) => {
+      const count = (counts.get(category) || 0) + 1;
+      counts.set(category, count);
+      return count <= HEADLINES_PER_CATEGORY;
+    })
+    .map(({ title, source, category, date }) => ({ title, source, category, date }));
+}
+
 async function main() {
   const opmlXml = await readFile(OPML_PATH, 'utf-8');
   const feeds = parseOpml(opmlXml);
@@ -354,6 +370,7 @@ async function main() {
   };
 
   await writeFile(OUTPUT_PATH, JSON.stringify(reader, null, 2), 'utf-8');
+  await writeFile(HEADLINES_PATH, JSON.stringify({ generatedAt: reader.generatedAt, items: pickHeadlines(recent) }), 'utf-8');
   await writeFile(FIRST_SEEN_PATH, JSON.stringify(firstSeenToSave()), 'utf-8');
   console.log(
     `[build] reader.json gerado com ${recent.length} item(ns) (${windowed.length - unique.length} manchete(s) repetida(s) e ${unique.length - recent.length} acima do teto por fonte removidos).`,

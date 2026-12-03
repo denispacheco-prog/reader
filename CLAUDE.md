@@ -5,8 +5,9 @@ Leitor de RSS pessoal em colunas, no estilo TweetDeck, publicado no GitHub Pages
 front-end.
 
 - `feeds.opml` — lista de feeds; cada pasta do OPML vira uma coluna.
-- `scripts/build.js` — busca os feeds, normaliza e gera `reader.json` e
-  `first-seen.json`. Os dois são saída de build: estão no `.gitignore` e nunca
+- `scripts/build.js` — busca os feeds, normaliza e gera `reader.json`,
+  `first-seen.json` e `manchetes.json` (versão leve, lida pelo projeto Fox). Os
+  três são saída de build: estão no `.gitignore` e nunca
   devem ser commitados.
 - `app.js`, `style.css`, `index.html` — o site.
 - `.github/workflows/build-deploy.yml` — build e publicação a cada ~10 min
