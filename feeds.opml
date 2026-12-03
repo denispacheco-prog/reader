@@ -169,6 +169,7 @@
     <outline text="Jogos" title="Jogos">
       <outline text="Aftermath" title="Aftermath" type="rss" xmlUrl="https://aftermath.site/feed/" htmlUrl="https://aftermath.site/"/>
       <outline text="Ars Technica — Gaming" title="Ars Technica — Gaming" type="rss" xmlUrl="https://feeds.arstechnica.com/arstechnica/gaming/" htmlUrl="https://arstechnica.com/gaming/"/>
+      <outline text="Automaton West" title="Automaton West" type="rss" xmlUrl="https://automaton-media.com/en/feed/" htmlUrl="https://automaton-media.com/en/"/>
       <outline text="Eurogamer" title="Eurogamer" type="rss" xmlUrl="https://www.eurogamer.net/feed" htmlUrl="https://www.eurogamer.net/"/>
       <outline text="GamesRadar+" title="GamesRadar+" type="rss" xmlUrl="https://www.gamesradar.com/all-platforms/news/rss/" htmlUrl="https://www.gamesradar.com/"/>
       <outline text="JBox" title="JBox" type="rss" xmlUrl="https://www.jbox.com.br/feed/" htmlUrl="https://www.jbox.com.br/"/>
