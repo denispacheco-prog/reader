@@ -89,6 +89,16 @@ function decodeHtmlEntities(str) {
   return decodeOnce(decodeOnce(str));
 }
 
+// Titles and summaries are shown as plain text, so formatting tags that some
+// feeds send ("<em>SNL</em> Has a Jingle…") would appear as code. Only real HTML
+// tags go: "a < b" and "<T>" are text.
+const INLINE_TAGS = /<\/?(?:a|abbr|b|cite|code|del|em|font|i|ins|mark|q|s|small|span|strike|strong|sub|sup|u|wbr)(?:\s[^<>]*)?\/?>/gi;
+const BLOCK_TAGS = /<\/?(?:blockquote|br|div|figcaption|figure|h[1-6]|hr|iframe|img|li|ol|p|ul)(?:\s[^<>]*)?\/?>/gi;
+
+function plainText(str) {
+  return decodeHtmlEntities(str).replace(INLINE_TAGS, '').replace(BLOCK_TAGS, ' ').trim();
+}
+
 function decodeXml(buffer) {
   const preview = Buffer.from(buffer.slice(0, 200)).toString('latin1');
   const match = preview.match(/encoding=["']([^"']+)["']/i);
@@ -260,10 +270,10 @@ function normalizeItem(item, sourceName, category) {
     return null;
   }
   const summaryRaw = item.contentSnippet || item.summary || item.content || '';
-  const summary = decodeHtmlEntities(summaryRaw).trim().slice(0, SUMMARY_MAX_LENGTH);
+  const summary = plainText(summaryRaw).slice(0, SUMMARY_MAX_LENGTH);
 
   return {
-    title: decodeHtmlEntities(titleRaw || '(sem título)').trim(),
+    title: plainText(titleRaw || '') || '(sem título)',
     link,
     source: sourceName,
     category,
