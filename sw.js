@@ -5,15 +5,15 @@
 // internet, para nunca ficar preso numa versão velha; a cópia guardada só
 // entra quando a rede falha ou demora demais. O app pede reader.json com
 // ?t=<horário> para fugir do cache do navegador: aqui todas essas versões
-// viram uma cópia só. Imagens e links das notícias são de outros sites e não
-// passam por aqui.
+// viram uma cópia só. Imagens e links das notícias e a timeline do Bluesky são
+// de outros sites e não passam por aqui.
 
 const CACHE = 'reader-site-v1';
 const ESPERA_REDE_MS = 4000; // rede ruim no celular: depois disso, usa a cópia guardada
 const ESCOPO = new URL('./', self.location).href;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'style.css', 'app.js'])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'style.css', 'app.js', 'bluesky.js'])));
   self.skipWaiting();
 });
 

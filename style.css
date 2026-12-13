@@ -900,6 +900,422 @@ button {
   color: var(--accent);
 }
 
+/* --- bluesky ------------------------------------------------------------- */
+
+.bsky-avatar {
+  overflow: hidden;
+  background: var(--raised);
+}
+
+.bsky-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bsky-card .card-source {
+  flex: 0 1 auto;
+  text-decoration: none;
+}
+
+.bsky-card .card-source:hover {
+  text-decoration: underline;
+}
+
+.bsky-handle {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: max-content;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bsky-time {
+  flex: 0 0 auto;
+  color: inherit;
+  text-decoration: none;
+}
+
+.bsky-time:hover {
+  text-decoration: underline;
+}
+
+.bsky-context {
+  margin: 0 0 2px;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bsky-text {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bsky-text a,
+.bsky-login a,
+.add-hint a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.bsky-text a:hover,
+.bsky-login a:hover,
+.add-hint a:hover {
+  text-decoration: underline;
+}
+
+.bsky-media {
+  margin-top: 8px;
+  cursor: default;
+}
+
+.bsky-images {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.bsky-images.is-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bsky-image {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--raised);
+  aspect-ratio: 1;
+  cursor: zoom-in;
+  position: relative;
+}
+
+.bsky-more-images {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* uma foto só: no formato em que foi postada, sem passar de 440px de altura */
+.is-1 > .bsky-image,
+.bsky-video {
+  aspect-ratio: var(--ratio, 1.6);
+  width: min(100%, calc(440px * var(--ratio, 1.6)));
+}
+
+.is-3 > .bsky-image:first-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 2;
+}
+
+.bsky-image img,
+.bsky-video img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bsky-video {
+  position: relative;
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+}
+
+.bsky-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 20px;
+}
+
+.bsky-gif img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 10px;
+}
+
+.bsky-link {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.bsky-link:hover {
+  border-color: var(--accent);
+}
+
+.bsky-link-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.91;
+  object-fit: cover;
+  background: var(--raised);
+}
+
+.bsky-link-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px 10px;
+}
+
+.bsky-link-host {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.bsky-link-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.bsky-link-desc {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.bsky-quote {
+  margin: 8px 0 0;
+  padding: 8px 12px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.bsky-quote .bsky-text {
+  font-size: 14px;
+}
+
+.bsky-quote.is-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bsky-quote-head {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bsky-quote-head strong {
+  color: var(--fg);
+}
+
+.bsky-cover {
+  width: 100%;
+  padding: 22px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bsky-cover:hover {
+  color: var(--fg);
+}
+
+.bsky-more {
+  margin-left: auto;
+}
+
+.bsky-menu {
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0 6px;
+  padding: 6px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: default;
+}
+
+.bsky-menu .column-menu-item {
+  overflow-wrap: anywhere;
+}
+
+.bsky-menu small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.bsky-login {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 18px;
+}
+
+.bsky-login p {
+  margin: 0;
+}
+
+.bsky-login label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bsky-login .add-input {
+  font-size: 16px;
+}
+
+.bsky-login .add-submit {
+  align-self: flex-start;
+}
+
+.bsky-login-error {
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.bsky-login-error:empty {
+  display: none;
+}
+
+.bsky-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 80;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+}
+
+.bsky-toast button,
+.bsky-show {
+  flex: 0 0 auto;
+  padding: 4px 6px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bsky-hidden-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bsky-lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.92);
+  color: #fff;
+}
+
+.bsky-lightbox figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  pointer-events: none; /* clique fora dos botões fecha */
+}
+
+.bsky-lightbox img {
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.bsky-lightbox figcaption {
+  flex: 0 0 auto;
+  max-width: 70ch;
+  max-height: 20dvh;
+  overflow: hidden;
+  font-size: 14px;
+  text-align: center;
+}
+
+.bsky-lightbox .icon-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}
+
+.bsky-lightbox .is-prev,
+.bsky-lightbox .is-next {
+  top: calc(50% - 22px);
+  font-size: 26px;
+}
+
+.bsky-lightbox .is-prev {
+  right: auto;
+  left: 12px;
+}
+
 /* --- add column dialog --------------------------------------------------- */
 
 .add-dialog {
@@ -1113,6 +1529,10 @@ button {
     width: 38px;
     height: 38px;
     flex: 0 0 auto;
+  }
+
+  .bsky-toast {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 
   .search-pop {

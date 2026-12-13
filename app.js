@@ -1,3 +1,5 @@
+import { createBluesky, isBlueskyLink } from './bluesky.js';
+
 const THEME_KEY = 'reader:theme';
 const SAVED_KEY = 'reader:saved';
 const COLUMNS_KEY = 'reader:columns';
@@ -13,6 +15,7 @@ if (document.body) markConnection();
 else addEventListener('DOMContentLoaded', markConnection);
 const LEGACY_CATEGORY_ORDER_KEY = 'reader:categoryOrder';
 const POLL_INTERVAL_MS = 5 * 60 * 1000;
+const BLUESKY_POLL_MS = 2 * 60 * 1000;
 const TOKEN_KEY = 'reader:githubToken';
 const LAST_DISPATCH_KEY = 'reader:lastDispatch';
 const DISPATCH_URL = 'https://api.github.com/repos/denispacheco-prog/reader/actions/workflows/build-deploy.yml/dispatches';
@@ -265,7 +268,7 @@ function getSavedItemsSorted() {
 }
 
 function findItem(link) {
-  return state.items.find((item) => item.link === link) || state.saved[link] || null;
+  return state.items.find((item) => item.link === link) || bluesky.find(link) || state.saved[link] || null;
 }
 
 // --- columns ---------------------------------------------------------------
@@ -339,7 +342,7 @@ function applyAddedColumns() {
   if (changed) saveColumns();
 }
 
-// The home column: one block per other column (saved excluded), in deck
+// The home column: one block per other column (saved and bluesky excluded), in deck
 // order. Each block opens on the column's newest story and then rotates
 // through up to HOME_ROTATION_SIZE of its items, preferring different
 // outlets. No block shows a story that opens another block. Stories are
@@ -348,7 +351,7 @@ function applyAddedColumns() {
 function homeSections() {
   const firsts = new Set();
   const sections = state.columns
-    .filter((col) => col.type !== 'home' && col.type !== 'saved')
+    .filter((col) => !['home', 'saved', 'bluesky'].includes(col.type))
     .map((col) => {
       const all = itemsForColumn(col);
       const [first] = pickHighlights(all, 1, firsts);
@@ -408,6 +411,9 @@ function itemsForColumn(col) {
     case 'saved':
       items = getSavedItemsSorted();
       break;
+    case 'bluesky':
+      items = bluesky.items();
+      break;
     case 'category':
       items = state.items.filter((item) => canonicalCategory(item.category) === canonicalCategory(col.value));
       break;
@@ -451,6 +457,8 @@ function columnInfo(col) {
       return { title: `“${col.value}”`, subtitle: 'busca', icon: '⌕' };
     case 'saved':
       return { title: 'Salvos', subtitle: 'itens salvos', icon: '★' };
+    case 'bluesky':
+      return { title: 'Bluesky', subtitle: 'sua timeline', icon: '☁︎', tint: '#6cb8f0' };
     case 'home':
       return { title: 'Início', subtitle: 'destaques de cada coluna', icon: '◈' };
     default:
@@ -460,6 +468,7 @@ function columnInfo(col) {
 
 function emptyMessage(col) {
   if (state.query) return 'nada com essa busca nesta coluna.';
+  if (col.type === 'bluesky') return bluesky.error || (bluesky.loaded ? 'nada na sua timeline por enquanto.' : 'carregando…');
   if (col.type === 'saved') return 'nenhum item salvo ainda. use ☆ nos cards para guardar.';
   return 'nada por aqui nos últimos dias.';
 }
@@ -555,6 +564,8 @@ function renderColumnIcon(info) {
 }
 
 function renderCard(item, col) {
+  if (item.bluesky) return bluesky.renderCard(item, renderCardActions(item));
+
   const card = el('article', 'card');
   card.dataset.link = item.link;
 
@@ -593,6 +604,13 @@ function renderCard(item, col) {
     main.append(el('p', 'card-summary', item.summary));
   }
 
+  main.append(renderCardActions(item));
+
+  card.append(avatar, main);
+  return card;
+}
+
+function renderCardActions(item) {
   const actions = el('div', 'card-actions');
   const save = el('button', 'card-action card-save');
   save.type = 'button';
@@ -605,11 +623,10 @@ function renderCard(item, col) {
   later.type = 'button';
   later.title = 'ler depois no artigos';
   later.setAttribute('aria-label', 'ler depois no artigos');
-  actions.append(save, copy, later);
-  main.append(actions);
-
-  card.append(avatar, main);
-  return card;
+  actions.append(save, copy);
+  // a Bluesky post goes to "ler depois" through the link it shares, if any
+  if (!item.bluesky || item.readLater) actions.append(later);
+  return actions;
 }
 
 function updateSaveButton(btn, saved) {
@@ -648,6 +665,7 @@ function createColumnView(col) {
     ['left', '← mover para a esquerda'],
     ['right', 'mover para a direita →'],
     ['top', 'voltar ao topo'],
+    ...(col.type === 'bluesky' ? [['bsky-hidden', 'contas escondidas'], ['bsky-logout', 'sair do Bluesky']] : []),
     ['remove', 'remover coluna'],
   ];
   menuActions.forEach(([action, label]) => {
@@ -702,6 +720,8 @@ function createColumnView(col) {
     if (action === 'left') moveColumn(col.id, -1);
     else if (action === 'right') moveColumn(col.id, 1);
     else if (action === 'top') scrollColumnToTop(view);
+    else if (action === 'bsky-hidden') bluesky.openHidden();
+    else if (action === 'bsky-logout') bluesky.logout();
     else if (action === 'remove') removeColumn(col.id);
   });
 
@@ -742,6 +762,8 @@ function onColumnScroll(view) {
     body.scrollTop + body.clientHeight > body.scrollHeight - LOAD_MORE_THRESHOLD_PX
   ) {
     appendNextPage(view);
+  } else if (view.col.type === 'bluesky' && body.scrollTop + body.clientHeight > body.scrollHeight - LOAD_MORE_THRESHOLD_PX) {
+    bluesky.loadMore();
   }
 }
 
@@ -763,7 +785,8 @@ function updateFooter(view) {
   if (view.items.length === 0) {
     view.footerEl.append(el('p', 'column-empty', emptyMessage(view.col)));
   } else if (view.limit >= view.items.length) {
-    view.footerEl.append(el('p', 'column-end', 'fim da coluna'));
+    const more = view.col.type === 'bluesky' && bluesky.hasMore && !state.query;
+    view.footerEl.append(el('p', 'column-end', more ? 'carregando mais…' : 'fim da coluna'));
   }
 }
 
@@ -879,6 +902,22 @@ function shiftHomeOrder() {
 }
 
 function renderColumnBody(view, { fromUpdate = false } = {}) {
+  if (view.col.type === 'bluesky') {
+    if (!bluesky.loggedIn) {
+      // a data refresh must not wipe a form being filled in
+      if (view.listEl.querySelector('.bsky-login')) return;
+      view.items = [];
+      view.knownLinks = new Set();
+      view.pendingNew = 0;
+      view.listEl.replaceChildren(bluesky.loginForm());
+      view.footerEl.textContent = '';
+      view.subtitleEl.textContent = view.baseSubtitle;
+      updatePill(view);
+      return;
+    }
+    if (!bluesky.loaded) bluesky.refresh();
+  }
+
   const sections = view.col.type === 'home' ? homeSections() : null;
   const items = sections ? sections.map((section) => section.items[0]) : itemsForColumn(view.col);
   const anchor = fromUpdate ? captureColumnAnchor(view) : null;
@@ -894,11 +933,13 @@ function renderColumnBody(view, { fromUpdate = false } = {}) {
 
   view.items = items;
   view.knownLinks = new Set(items.map((item) => item.link));
+  const oldCards = view.cardByLink;
   view.cardByLink = new Map();
 
   const fragment = document.createDocumentFragment();
   const appendCard = (item) => {
-    const card = renderCard(item, view.col);
+    // Bluesky posts don't change: keep their cards so the images don't reload
+    const card = (item.bluesky && oldCards.get(item.link)) || renderCard(item, view.col);
     view.cardByLink.set(item.link, card);
     fragment.append(card);
     return card;
@@ -1087,6 +1128,38 @@ function refreshAllColumns({ fromUpdate = false } = {}) {
   state.views.forEach((view) => renderColumnBody(view, { fromUpdate }));
 }
 
+// --- bluesky ---------------------------------------------------------------
+
+// The column renders posts fetched by this browser only; see bluesky.js.
+const bluesky = createBluesky({ el, relativeTime, formatDate, storageSet, storageRemove, readJson, onChange: onBlueskyChange });
+
+function blueskyView() {
+  return state.views.get(columnId({ type: 'bluesky' }));
+}
+
+function onBlueskyChange(kind) {
+  const view = blueskyView();
+  if (!view) return;
+  if (kind === 'more') {
+    const shown = Math.min(view.limit, view.items.length);
+    view.items = itemsForColumn(view.col);
+    view.items.forEach((item) => view.knownLinks.add(item.link));
+    view.limit = shown;
+    appendNextPage(view);
+    view.subtitleEl.textContent = `${view.baseSubtitle} · ${view.items.length}`;
+    return;
+  }
+  if (!bluesky.loggedIn) view.listEl.replaceChildren();
+  // someone shown again after "desfazer" is not news: don't count them in the pill
+  if (kind === 'reset-keep') itemsForColumn(view.col).forEach((item) => view.knownLinks.add(item.link));
+  renderColumnBody(view, { fromUpdate: kind !== 'reset' });
+}
+
+function pollBluesky({ force = false } = {}) {
+  if (!blueskyView() || document.visibilityState !== 'visible') return;
+  if (force || Date.now() - bluesky.lastLoad >= BLUESKY_POLL_MS - 5000) bluesky.refresh();
+}
+
 function refreshSavedColumns() {
   state.views.forEach((view) => {
     if (view.col.type === 'saved') renderColumnBody(view, { fromUpdate: true });
@@ -1162,17 +1235,19 @@ deckEl.addEventListener('click', (event) => {
   }
 
   if (event.target.closest('.card-later')) {
-    readLater(link, event.target.closest('.card-later'));
+    readLater((findItem(link) || {}).readLater || link, event.target.closest('.card-later'));
     return;
   }
 
+  // links, pictures and menus inside a Bluesky post take care of themselves
+  if (event.target.closest('a, .bsky-media, .bsky-menu, .bsky-more')) return;
+
   const source = event.target.closest('.card-source');
-  if (source) {
+  if (source && !isBlueskyLink(link)) {
     addColumn('feed', source.textContent);
     return;
   }
 
-  if (event.target.closest('a')) return;
   if (window.getSelection().toString()) return;
   window.open(link, '_blank', 'noopener,noreferrer');
 });
@@ -1365,6 +1440,7 @@ function renderAddPanel() {
     addOptionButton({ label: 'Início', detail: 'um destaque de cada coluna, em rodízio', icon: '◈', type: 'home' }),
     addOptionButton({ label: 'Tudo', detail: 'todas as fontes juntas', icon: '≡', type: 'all' }),
     addOptionButton({ label: 'Salvos', detail: 'itens marcados com ☆', icon: '★', type: 'saved' }),
+    addOptionButton({ label: 'Bluesky', detail: 'sua timeline, só neste navegador', icon: '☁︎', type: 'bluesky' }),
   );
   addPanelEl.append(grid);
 }
@@ -1553,15 +1629,20 @@ async function loadReader() {
     updateRelativeTimes();
   }, 60000);
   setInterval(checkForUpdates, POLL_INTERVAL_MS);
+  setInterval(pollBluesky, BLUESKY_POLL_MS);
   setTimeout(rotateHome, HOME_ROTATION_MS);
   // offset from the item rotation so the two motions rarely coincide
   setTimeout(shiftHomeOrder, HOME_ROTATION_MS * 1.5);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkForUpdates();
+    pollBluesky();
   });
 }
 
-refreshEl.addEventListener('click', () => checkForUpdates({ manual: true }));
+refreshEl.addEventListener('click', () => {
+  checkForUpdates({ manual: true });
+  pollBluesky({ force: true });
+});
 
 // --- layout ----------------------------------------------------------------
 

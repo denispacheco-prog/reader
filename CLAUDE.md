@@ -10,6 +10,9 @@ front-end.
   três são saída de build: estão no `.gitignore` e nunca
   devem ser commitados.
 - `app.js`, `style.css`, `index.html` — o site.
+- `bluesky.js` — coluna opcional do Bluesky. A timeline é lida pelo navegador de
+  quem entrou e nunca pode passar pelo build, pelo `reader.json` ou pelo
+  repositório, que são públicos (nem usuário, nem contas escondidas).
 - `.github/workflows/build-deploy.yml` — build e publicação a cada ~10 min
   (cron-job.org dispara `workflow_dispatch`; o `schedule` do GitHub é só reserva).
 
