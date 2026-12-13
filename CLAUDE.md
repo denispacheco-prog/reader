@@ -4,7 +4,9 @@ Leitor de RSS pessoal em colunas, no estilo TweetDeck, publicado no GitHub Pages
 (https://denispacheco-prog.github.io/reader/). Sem framework nem etapa de build no
 front-end.
 
-- `feeds.opml` — lista de feeds; cada pasta do OPML vira uma coluna.
+- `feeds.opml` — lista de feeds; cada pasta do OPML vira uma coluna. Algumas
+  pastas dividem a mesma coluna (`CATEGORY_ALIASES` no `app.js`); não junte as
+  pastas no OPML, porque o build e o Fox usam os nomes delas.
 - `scripts/build.js` — busca os feeds, normaliza e gera `reader.json`,
   `first-seen.json` e `manchetes.json` (versão leve, lida pelo projeto Fox). Os
   três são saída de build: estão no `.gitignore` e nunca

@@ -36,7 +36,7 @@ const HOME_ROTATION_MS = 60 * 1000;
 // HOME_ROTATION_MS = 13 min): when the two match, a block reaches the top at
 // the same point of its cycle every lap and some items are never on screen.
 const HOME_ORDER_CYCLE_MS = 7 * 60 * 1000;
-const DEFAULT_CATEGORY_ORDER = ['Brasil', 'São Paulo', 'Legislativo', 'Mundo', 'Tecnologia', 'Ciência', 'Cultura', 'Arte e Design', 'Moda', 'Jogos', 'Ensaios', 'Blogs', 'USP'];
+const DEFAULT_CATEGORY_ORDER = ['Brasil', 'São Paulo', 'Legislativo', 'Mundo', 'Tecnologia', 'Ciência', 'Cultura', 'Arte, Moda e Design', 'Jogos', 'Leituras', 'USP'];
 
 // Categories merged into another one; saved decks drop their old column.
 const RETIRED_COLUMN_IDS = ['category:Futurismo', 'category:Ásia'];
@@ -48,10 +48,8 @@ const ADDED_COLUMNS = [
   { type: 'category', value: 'São Paulo', after: 'category:Brasil' },
   { type: 'home' },
   { type: 'category', value: 'Legislativo', after: 'category:São Paulo' },
-  { type: 'category', value: 'Blogs', after: 'category:Ensaios' },
-  { type: 'category', value: 'Arte e Design', after: 'category:Cultura' },
-  { type: 'category', value: 'USP', after: 'category:Blogs' },
-  { type: 'category', value: 'Moda', after: 'category:Arte e Design' },
+  { type: 'category', value: 'Arte, Moda e Design', after: 'category:Cultura' },
+  { type: 'category', value: 'USP', after: 'category:Leituras' },
 ];
 
 const SOURCE_PALETTE = [
@@ -88,11 +86,9 @@ const CATEGORY_COLORS = {
   'Tecnologia': '#94bdf5',
   'Ciência': '#8ad8d3',
   'Cultura': '#f5a6c8',
-  'Arte e Design': '#e8c26a',
-  'Moda': '#c7a4a0',
+  'Arte, Moda e Design': '#e8c26a',
   'Jogos': '#d1a6ec',
-  'Ensaios': '#f7bc8c',
-  'Blogs': '#d4b896',
+  'Leituras': '#f7bc8c',
   'USP': '#a9c6e8',
 };
 
@@ -107,27 +103,33 @@ const CATEGORY_SYMBOLS = {
   'Tecnologia': '⌘',
   'Ciência': '⚛︎',
   'Cultura': '♫︎',
-  'Arte e Design': '✿︎',
+  'Arte, Moda e Design': '✿︎',
   'Moda': '✂︎',
   'Jogos': '♟︎',
-  'Ensaios': '¶',
+  'Leituras': '¶',
   'Blogs': '✎︎',
   'USP': '⌖',
 };
 
 // Shorter names for the rail, which fits about 11 characters.
 const CATEGORY_RAIL_LABELS = {
-  'Arte e Design': 'Arte/Design',
+  'Arte, Moda e Design': 'Arte/Moda',
 };
 
 function categorySymbol(name) {
   return CATEGORY_SYMBOLS[canonicalCategory(name)] || '◆';
 }
 
+// OPML folder → column that shows it. The folders themselves stay separate:
+// the build (CATEGORY_WINDOW_DAYS) and the Fox project use their names.
 const CATEGORY_ALIASES = {
   'Cultura & Entretenimento': 'Cultura',
   'Futurismo': 'Tecnologia',
   'Ásia': 'Mundo',
+  'Arte e Design': 'Arte, Moda e Design',
+  'Moda': 'Arte, Moda e Design',
+  'Ensaios': 'Leituras',
+  'Blogs': 'Leituras',
 };
 
 function canonicalCategory(name) {
@@ -229,7 +231,10 @@ function readColumns() {
   return stored
     .filter((col) => col && typeof col.type === 'string')
     .map((col) => ({ ...col, id: columnId(col) }))
-    .filter((col) => !RETIRED_COLUMN_IDS.includes(col.id));
+    .filter((col) => !RETIRED_COLUMN_IDS.includes(col.id))
+    // folders that now share a column: the first one keeps its place in the deck
+    .map((col) => (col.type === 'category' ? { ...col, ...makeColumn('category', canonicalCategory(col.value)) } : col))
+    .filter((col, i, all) => all.findIndex((c) => c.id === col.id) === i);
 }
 
 function saveColumns() {
@@ -324,6 +329,10 @@ function applyAddedColumns() {
     legacy.forEach((category) => applied.add(columnId({ type: 'category', value: category })));
     storageRemove(LEGACY_ADDED_CATEGORIES_KEY);
   }
+  // a merged column counts as added if any of its folders was
+  Object.entries(CATEGORY_ALIASES).forEach(([folder, value]) => {
+    if (applied.has(`category:${folder}`)) applied.add(`category:${value}`);
+  });
   const available = availableCategories();
   let changed = false;
 
