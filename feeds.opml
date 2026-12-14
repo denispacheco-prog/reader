@@ -40,6 +40,7 @@
       <outline text="Bellingcat" title="Bellingcat" type="rss" xmlUrl="https://www.bellingcat.com/feed/" htmlUrl="https://www.bellingcat.com/"/>
       <outline text="Carbon Brief" title="Carbon Brief" type="rss" xmlUrl="https://www.carbonbrief.org/feed/" htmlUrl="https://www.carbonbrief.org/"/>
       <outline text="Folha de S.Paulo — Mundo" title="Folha de S.Paulo — Mundo" type="rss" xmlUrl="https://feeds.folha.uol.com.br/mundo/rss091.xml" htmlUrl="https://www1.folha.uol.com.br/mundo/"/>
+      <outline text="Global Voices" title="Global Voices" type="rss" xmlUrl="https://globalvoices.org/feed/" htmlUrl="https://globalvoices.org/"/>
       <outline text="NPR" title="NPR" type="rss" xmlUrl="https://www.npr.org/rss/rss.php?id=1007" htmlUrl="https://www.npr.org/"/>
       <outline text="NYT — Top Stories" title="NYT — Top Stories" type="rss" xmlUrl="https://www.nytimes.com/services/xml/rss/nyt/HomePage.xml" htmlUrl="https://www.nytimes.com/"/>
       <outline text="Rest of World" title="Rest of World" type="rss" xmlUrl="https://restofworld.org/feed/" htmlUrl="https://restofworld.org/"/>
@@ -108,6 +109,7 @@
       <outline text="Superinteressante" title="Superinteressante" type="rss" xmlUrl="https://super.abril.com.br/feed/" htmlUrl="https://super.abril.com.br/"/>
       <outline text="The Conversation" title="The Conversation" type="rss" xmlUrl="https://theconversation.com/br/articles.atom" htmlUrl="https://theconversation.com/br"/>
       <outline text="The Guardian — Science" title="The Guardian — Science" type="rss" xmlUrl="https://www.theguardian.com/science/rss" htmlUrl="https://www.theguardian.com/science"/>
+      <outline text="The Xylom" title="The Xylom" type="rss" xmlUrl="https://www.thexylom.com/rss/" htmlUrl="https://www.thexylom.com/"/>
       <outline text="Undark" title="Undark" type="rss" xmlUrl="https://undark.org/feed/" htmlUrl="https://undark.org/"/>
       <outline text="Universe Today" title="Universe Today" type="rss" xmlUrl="https://www.universetoday.com/feed/" htmlUrl="https://www.universetoday.com/"/>
     </outline>
@@ -176,11 +178,13 @@
       <outline text="JBox" title="JBox" type="rss" xmlUrl="https://www.jbox.com.br/feed/" htmlUrl="https://www.jbox.com.br/"/>
       <outline text="Kotaku" title="Kotaku" type="rss" xmlUrl="https://kotaku.com/rss" htmlUrl="https://kotaku.com/"/>
       <outline text="Polygon" title="Polygon" type="rss" xmlUrl="https://www.polygon.com/rss/index.xml" htmlUrl="https://www.polygon.com/"/>
+      <outline text="Rascal News" title="Rascal News" type="rss" xmlUrl="https://www.rascal.news/rss/" htmlUrl="https://www.rascal.news/"/>
       <outline text="Respec" title="Respec" type="rss" xmlUrl="https://www.respec.net/feed" htmlUrl="https://www.respec.net/"/>
       <outline text="Rock Paper Shotgun" title="Rock Paper Shotgun" type="rss" xmlUrl="https://www.rockpapershotgun.com/feed" htmlUrl="https://www.rockpapershotgun.com/"/>
       <outline text="VGC (Video Games Chronicle)" title="VGC (Video Games Chronicle)" type="rss" xmlUrl="https://www.videogameschronicle.com/feed/" htmlUrl="https://www.videogameschronicle.com/"/>
     </outline>
     <outline text="Ensaios" title="Ensaios">
+      <outline text="Flaming Hydra" title="Flaming Hydra" type="rss" xmlUrl="https://flaminghydra.com/rss/" htmlUrl="https://flaminghydra.com/"/>
       <outline text="Jacobin" title="Jacobin" type="rss" xmlUrl="https://jacobinmag.com/feed/" htmlUrl="https://jacobin.com/"/>
       <outline text="Le Monde Diplomatique" title="Le Monde Diplomatique" type="rss" xmlUrl="https://news.google.com/rss/search?q=site:diplomatique.org.br+when:7d&amp;hl=pt-BR&amp;gl=BR&amp;ceid=BR:pt-419" htmlUrl="https://diplomatique.org.br/"/>
       <outline text="Longreads" title="Longreads" type="rss" xmlUrl="https://longreads.com/feed/" htmlUrl="https://longreads.com/"/>

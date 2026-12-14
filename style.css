@@ -836,9 +836,6 @@ button {
 .card-title {
   display: block;
   margin-top: 2px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
   color: var(--fg);
   text-decoration: none;
   overflow-wrap: anywhere;
